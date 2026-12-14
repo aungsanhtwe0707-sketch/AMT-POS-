@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>အောင်မြင်သူ စက်မှုလက်မှု & POS စနစ်</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #16a34a;
+      --warning: #ca8a04;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Padauk', 'Pyidaungsu', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 30px;
+    }
+
+    /* 10-Second Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at top, #1e3a8a 0%, #0f172a 70%, #020617 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+      color: #ffffff;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #splashScreen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.85rem;
+      color: #bae6fd;
+      margin-bottom: 18px;
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+
+    .splash-system-title {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: #f8fafc;
+      margin-bottom: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .animated-credit-box {
+      padding: 18px 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 10px 35px rgba(2, 132, 199, 0.25);
+      max-width: 540px;
+      width: 100%;
+      animation: floatGentle 3s ease-in-out infinite;
+    }
+
+    .animated-credit-text {
+      font-size: 1.25rem;
+      font-weight: bold;
+      line-height: 1.7;
+      background: linear-gradient(90deg, #38bdf8, #facc15, #4ade80, #38bdf8);
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmerText 3.2s linear infinite;
+    }
+
+    .splash-timer-wrap {
+      margin-top: 26px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .splash-timer-label {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .splash-progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .splash-progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80, #facc15);
+      border-radius: 999px;
+      transition: width 0.25s linear;
+    }
+
+    .btn-skip-splash {
+      margin-top: 18px;
+      background: transparent;
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 7px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .btn-skip-splash:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    @keyframes shimmerText {
+      0% { background-position: 0% center; }
+      100% { background-position: 250% center; }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.015); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 18px 4px rgba(56, 189, 248, 0.25); }
+    }
+
+    /* Top Header */
+    .top-bar {
+      background: #ffffff;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-backup {
+      background-color: #ca8a04;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-restore {
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px 0;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .tab-btn {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .main-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 18px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* POS Split Grid */
+    .pos-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .pos-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #0f172a;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-outline:active {
+      background: #f1f5f9;
+    }
+
+    .btn-img-action {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--border);
+      color: #334155;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .product-row {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .product-row:hover {
+      background: #eff6ff;
+    }
+
+    .badge-cat {
+      background: #e2e8f0;
+      color: #334155;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+    }
+
+    .stock-low {
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    .stock-ok {
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    /* Cart Section */
+    .cart-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .cart-qty-input {
+      width: 60px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    .btn-remove-item {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .cart-totals {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+      font-weight: bold;
+    }
+
+    .total-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .text-red { color: var(--danger); }
+    .text-green { color: var(--success); }
+    .text-blue { color: var(--primary); }
+
+    .btn-confirm-sale {
+      width: 100%;
+      margin-top: 12px;
+      background: var(--success);
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-confirm-sale:active {
+      opacity: 0.85;
+    }
+
+    /* Summary Cards for Reports */
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .stat-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box strong {
+      font-size: 1rem;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 250;
+      padding: 14px;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-box h3 {
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .form-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .preview-img-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .preview-img-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      display: none;
+      z-index: 300;
+    }
+
+    /* Print Styling */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printArea, #printArea * {
+        visibility: visible;
+      }
+      #printArea {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        text-align: center;
+      }
+      #printArea img {
+        max-width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 10-Second Splash Screen -->
+  <div id="splashScreen">
+    <div class="splash-badge">✨ ကြိုဆိုပါသည် ✨</div>
+    <div class="splash-system-title">⚙️ အောင်မြင်သူ စက်မှုလက်မှု POS System ⚙️</div>
+
+    <div class="animated-credit-box">
+      <div class="animated-credit-text">
+        ✨ ဖိုးထွေးမှ AI အကူအညီဖြင့် ဖန်တီးထားပါသည် ✨
+      </div>
+    </div>
+
+    <div class="splash-timer-wrap">
+      <div class="splash-timer-label" id="splashCountdownText">စနစ်ကို ဖွင့်နေပါသည်... (10 စက္ကန့်)</div>
+      <div class="splash-progress-track">
+        <div class="splash-progress-fill" id="splashProgressBar"></div>
+      </div>
+    </div>
+
+    <button class="btn-skip-splash" onclick="dismissSplash()">ကျော်သွားမည် →</button>
+  </div>
+
+  <!-- Hidden area for native Print -->
+  <div id="printArea" style="display:none;">
+    <img id="printImgTarget" alt="Print Document" />
+  </div>
+
+  <!-- Header -->
+  <div class="top-bar">
+    <div class="brand-title">⚙️ အောင်မြင်သူ စက်မှုလက်မှု POS System ⚙️</div>
+    <div class="header-actions">
+      <button class="btn-backup" onclick="exportBackup()">💾 Backup သိမ်းမည်</button>
+      <button class="btn-restore" onclick="document.getElementById('restoreFile').click()">🔄 Restore ပြန်တင်မည်</button>
+      <input type="file" id="restoreFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('posTab', this)">🛒 အရောင်း (POS)</button>
+    <button class="tab-btn" onclick="switchTab('productTab', this)">📦 ပစ္စည်း & ဈေးအတက်အကျ</button>
+    <button class="tab-btn" onclick="switchTab('stockTab', this)">⚖️ စတော့ချိန်ညှိ & အသုံးစရိတ်</button>
+    <button class="tab-btn" onclick="switchTab('debtTab', this)">📒 အကြွေးစာရင်း</button>
+    <button class="tab-btn" onclick="switchTab('reportTab', this)">📊 ရက်/လ/နှစ်ချုပ် & အရှုံးအမြတ်</button>
+  </div>
+
+  <div class="main-wrap">
+
+    <!-- TAB 1: POS -->
+    <div id="posTab" class="tab-panel active">
+      <div class="pos-grid">
+        <!-- Left: Product Selection -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">ပစ္စည်းရွေးချယ်ရန် (နှိပ်၍ ဈေးခြင်းထဲထည့်ပါ)</div>
+            <button class="btn-outline" onclick="openProductModal()">+ ပစ္စည်းအသစ်ထည့်ရန်</button>
+          </div>
+
+          <div class="filter-row">
+            <input type="text" id="posSearch" placeholder="ပစ္စည်းအမည် / Part No / Grade ရှာရန်..." oninput="renderPosProducts()" />
+            <select id="posCategoryFilter" onchange="renderPosProducts()">
+              <option value="">Category အားလုံး</option>
+            </select>
+            <button class="btn-outline" onclick="openCategoryModal()">+ Category</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ပစ္စည်း</th>
+                  <th>Category</th>
+                  <th>လက်ကျန်</th>
+                  <th>ရောင်းဈေး</th>
+                </tr>
+              </thead>
+              <tbody id="posProductBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Cart -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">🧾 အရောင်းဘောက်ချာ (Cart)</div>
+            <button class="btn-outline" onclick="clearCart()">ရှင်းမည်</button>
+          </div>
+
+          <div class="cart-meta">
+            <div>
+              <label class="field-label">ဖောက်သည်အမည်</label>
+              <input type="text" id="customerName" list="customerSuggestions" placeholder="ဖောက်သည်အမည်" />
+              <datalist id="customerSuggestions"></datalist>
+            </div>
+            <div>
+              <label class="field-label">ရောင်းချသည့်နေ့စွဲ</label>
+              <input type="date" id="saleDate" />
+            </div>
+          </div>
+
+          <div class="table-wrap" style="min-height: 110px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ပစ္စည်း</th>
+                  <th>ယူနစ်</th>
+                  <th>အရေအတွက်</th>
+                  <th>ဈေးနှုန်း</th>
+                  <th>သင့်ငွေ</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="cartBody"></tbody>
+            </table>
+          </div>
+
+          <div class="cart-meta" style="margin-top: 12px;">
+            <div>
+              <label class="field-label">လျှော့ဈေး (Discount)</label>
+              <input type="number" id="discountInput" value="0" min="0" oninput="updateCartSummary()" />
+            </div>
+            <div>
+              <label class="field-label">ပေးချေငွေ (Paid Amount)</label>
+              <input type="number" id="paidInput" value="0" min="0" oninput="updateCartSummary(true)" />
+            </div>
+          </div>
+
+          <div class="cart-totals">
+            <div class="total-line">
+              <span>စုစုပေါင်းကျသင့်ငွေ:</span>
+              <span id="cartGrandTotal">0 ကျပ်</span>
+            </div>
+            <div class="total-line">
+              <span>ကျန်ငွေ (အကြွေး):</span>
+              <span class="text-red" id="cartBalanceDue">0 ကျပ်</span>
+            </div>
+          </div>
+
+          <button class="btn-confirm-sale" onclick="confirmSale()">✓ အရောင်းအတည်ပြုမည်</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PRODUCTS & PRICE HISTORY -->
+    <div id="productTab" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">📦 ပစ္စည်းစာရင်း & ဈေးအတက်အကျ မှတ်တမ်း</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-outline" onclick="openCategoryModal()">+ Category</button>
+            <button class="btn-primary" onclick="openProductModal()">+ ပစ္စည်းအသစ်ထည့်ရန်</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ပစ္စည်းအမည် / Part No</th>
+                <th>Category</th>
+                <th>ယူနစ်</th>
+                <th>ဝယ်ဈေး (အရင်း)</th>
+                <th>ရောင်းဈေး</th>
+                <th>လက်ကျန်</th>
+                <th>လုပ်ဆောင်ချက်</th>
+              </tr>
+            </thead>
+            <tbody id="manageProductBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-top: 14px;">
+        <div class="panel-header">
+          <div class="panel-title">📈 ဈေးနှုန်းအပြောင်းအလဲ မှတ်တမ်းများ</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ရက်စွဲ</th>
+                <th>ပစ္စည်း</th>
+                <th>ယခင်ရောင်းဈေး</th>
+                <th>ရောင်းဈေးအသစ်</th>
+              </tr>
+            </thead>
+            <tbody id="priceHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: STOCK ADJUSTMENT & EXPENSES -->
+    <div id="stockTab" class="tab-panel">
+      <div class="pos-grid">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">⚖️ စတော့အဝင် / အထွက် ချိန်ညှိရန်</div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">ပစ္စည်းရွေးပါ</label>
+            <select id="adjProductSelect"></select>
+          </div>
+          <div class="form-2col">
+            <div>
+              <label class="field-label">အမျိုးအစား</label>
+              <select id="adjType">
+                <option value="in">+ အဝင် (စတော့ထပ်ဖြည့်)</option>
+                <option value="out">- အထွက် (ပျက်စီး/လျော့နည်း)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">အရေအတွက်</label>
+              <input type="number" id="adjQty" min="1" placeholder="0" />
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">မှတ်ချက်</label>
+            <input type="text" id="adjNote" placeholder="ဥပမာ - ကုန်အသစ်ရောက်" />
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="submitStockAdjustment()">စတော့ချိန်ညှိမည်</button>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title">💸 ဆိုင်အသုံးစရိတ် ထည့်သွင်းရန်</div>
+          </div>
+          <div class="form-2col">
+            <div>
+              <label class="field-label">အသုံးစရိတ်ခေါင်းစဉ်</label>
+              <input type="text" id="expTitle" placeholder="ဥပမာ - ကားခ / မီးဖိုး / လုပ်အားခ" />
+            </div>
+            <div>
+              <label class="field-label">ပမာဏ (ကျပ်)</label>
+              <input type="number" id="expAmount" min="1" placeholder="0" />
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">ရက်စွဲ</label>
+            <input type="date" id="expDate" />
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="submitExpense()">အသုံးစရိတ် သိမ်းမည်</button>
+
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>ရက်စွဲ</th>
+                  <th>အကြောင်းအရာ</th>
+                  <th>ပမာဏ</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="expenseBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: DEBTS -->
+    <div id="debtTab" class="tab-panel">
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">📒 ဖောက်သည် အကြွေးစာရင်းများ</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ရက်စွဲ</th>
+                <th>ဖောက်သည်အမည်</th>
+                <th>ပစ္စည်းစာရင်း</th>
+                <th>စုစုပေါင်း</th>
+                <th>ပေးပြီး</th>
+                <th>ကျန်ငွေ</th>
+                <th>လုပ်ဆောင်ချက်</th>
+              </tr>
+            </thead>
+            <tbody id="debtBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: REPORTS & P&L -->
+    <div id="reportTab" class="tab-panel">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <span>စုစုပေါင်းရောင်းရငွေ</span>
+          <strong class="text-blue" id="repTotalSales">0 ကျပ်</strong>
+        </div>
+        <div class="stat-box">
+          <span>စုစုပေါင်းကုန်ကျစရိတ် (အရင်း)</span>
+          <strong id="repTotalCost">0 ကျပ်</strong>
+        </div>
+        <div class="stat-box">
+          <span>ဆိုင်အသုံးစရိတ်</span>
+          <strong class="text-red" id="repTotalExp">0 ကျပ်</strong>
+        </div>
+        <div class="stat-box">
+          <span>အသားတင် အရှုံး/အမြတ်</span>
+          <strong class="text-green" id="repNetProfit">0 ကျပ်</strong>
+        </div>
+      </div>
+
+      <!-- Summary Report Table -->
+      <div class="panel-card">
+        <div class="panel-header">
+          <div class="panel-title">📊 ရက် / လ / နှစ်ချုပ် စာရင်း</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="reportPeriodSelect" onchange="renderReports()" style="width:auto;">
+              <option value="day">ရက်ချုပ် (Daily)</option>
+              <option value="month">လချုပ် (Monthly)</option>
+              <option value="year">နှစ်ချုပ် (Yearly)</option>
+            </select>
+            <button class="btn-img-action" onclick="generateSummaryReportImage()">🖼️ ပုံသိမ်း / Print</button>
+            <button class="btn-restore" onclick="exportReportExcel()">📊 Excel ထုတ်မည်</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ကာလ</th>
+                <th>ဘောက်ချာအရေအတွက်</th>
+                <th>ရောင်းရငွေ</th>
+                <th>ကုန်အရင်း</th>
+                <th>အသုံးစရိတ်</th>
+                <th>အသားတင်အမြတ်</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Individual Sales Vouchers List for Print / Image Save -->
+      <div class="panel-card" style="margin-top: 14px;">
+        <div class="panel-header">
+          <div class="panel-title">🧾 အရောင်းဘောက်ချာမှတ်တမ်းများ (Print / Image Save)</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ရက်စွဲ</th>
+                <th>ဖောက်သည်အမည်</th>
+                <th>ဝယ်ယူသည့်ပစ္စည်းများ</th>
+                <th>ကျသင့်ငွေ</th>
+                <th>ပေးပြီး</th>
+                <th>ကျန်ငွေ</th>
+                <th>ဘောက်ချာထုတ်ရန်</th>
+              </tr>
+            </thead>
+            <tbody id="salesHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Product Modal -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-box">
+      <h3 id="productModalTitle">+ ပစ္စည်းအသစ်ထည့်ရန်</h3>
+      <div style="margin-bottom:8px;">
+        <label class="field-label">ပစ္စည်းအမည် / Part No / Grade *</label>
+        <input type="text" id="prodName" placeholder="ပစ္စည်းအမည် ရိုက်ထည့်ပါ" />
+      </div>
+      <div class="form-2col">
+        <div>
+          <label class="field-label">Category</label>
+          <select id="prodCategory"></select>
+        </div>
+        <div>
+          <label class="field-label">ယူနစ် (Unit)</label>
+          <input type="text" id="prodUnit" value="ဗူး" placeholder="ဗူး / ခု / ပုံး" />
+        </div>
+      </div>
+      <div class="form-2col">
+        <div>
+          <label class="field-label">ဝယ်ဈေး / အရင်း (ကျပ်)</label>
+          <input type="number" id="prodCost" min="0" value="0" />
+        </div>
+        <div>
+          <label class="field-label">ရောင်းဈေး (ကျပ်) *</label>
+          <input type="number" id="prodPrice" min="0" value="0" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label">လက်ကျန်စတော့ အရေအတွက်</label>
+        <input type="number" id="prodStock" min="0" value="0" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" style="flex:1;" onclick="saveProduct()">သိမ်းမည်</button>
+        <button class="btn-outline" style="flex:1;" onclick="closeProductModal()">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal-box">
+      <h3>+ Category အသစ်ထည့်ရန်</h3>
+      <input type="text" id="newCatInput" placeholder="Category အမည် ရိုက်ထည့်ပါ" />
+      <div class="modal-footer">
+        <button class="btn-primary" style="flex:1;" onclick="saveCategory()">ထည့်မည်</button>
+        <button class="btn-outline" style="flex:1;" onclick="closeCategoryModal()">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Debt Pay Modal -->
+  <div class="modal-overlay" id="payDebtModal">
+    <div class="modal-box">
+      <h3>💵 အကြွေးပြန်ဆပ်ငွေ လက်ခံရန်</h3>
+      <p id="debtModalInfo" style="font-size:0.85rem; color:#475569; margin-bottom:10px;"></p>
+      <input type="number" id="debtPayAmount" min="1" placeholder="ပေးချေငွေပမာဏ" />
+      <div class="modal-footer">
+        <button class="btn-restore" style="flex:1;" onclick="confirmDebtPayment()">အတည်ပြုမည်</button>
+        <button class="btn-outline" style="flex:1;" onclick="closeDebtModal()">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Voucher / Report Image & Print Preview Modal -->
+  <div class="modal-overlay" id="previewModal">
+    <div class="modal-box">
+      <h3 id="previewModalTitle">🧾 ဘောက်ချာ / စာရင်းအချုပ် ပုံ Preview</h3>
+      <p style="font-size:0.78rem; color:#64748b; margin-bottom:8px;">
+        ပုံအဖြစ် Save လုပ်နိုင်သလို Print ခလုတ်နှိပ်၍လည်း ထုတ်ယူနိုင်ပါသည်။
+      </p>
+      <div class="preview-img-box">
+        <img id="previewImageEl" alt="Receipt Preview" />
+      </div>
+      <div class="modal-footer">
+        <a id="downloadPreviewBtn" class="btn-restore" style="flex:1; text-align:center; text-decoration:none;" download="voucher.png">⬇ ပုံ Save မည်</a>
+        <button class="btn-primary" style="flex:1;" onclick="triggerNativePrint()">🖨️ Print ထုတ်မည်</button>
+        <button class="btn-outline" style="flex:1;" onclick="closePreviewModal()">ပိတ်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">သိမ်းဆည်းပြီးပါပြီ</div>
+
+  <script>
+    // 10-Second Splash Controller
+    let splashRemaining = 10;
+    let splashInterval = null;
+
+    function dismissSplash() {
+      if (splashInterval) {
+        clearInterval(splashInterval);
+        splashInterval = null;
+      }
+      const splash = document.getElementById('splashScreen');
+      if (splash) {
+        splash.classList.add('fade-out');
+        setTimeout(() => {
+          splash.style.display = 'none';
+        }, 600);
+      }
+    }
+
+    function startSplashCountdown() {
+      const textEl = document.getElementById('splashCountdownText');
+      const barEl = document.getElementById('splashProgressBar');
+      const totalSec = 10;
+      splashRemaining = totalSec;
+
+      splashInterval = setInterval(() => {
+        splashRemaining -= 0.25;
+        const clamped = Math.max(0, splashRemaining);
+        const secDisplay = Math.ceil(clamped);
+        const pct = (clamped / totalSec) * 100;
+
+        if (textEl) {
+          textEl.innerText = `စနစ်ကို ဖွင့်နေပါသည်... (${secDisplay} စက္ကန့်)`;
+        }
+        if (barEl) {
+          barEl.style.width = `${pct}%`;
+        }
+
+        if (clamped <= 0) {
+          dismissSplash();
+        }
+      }, 250);
+    }
+
+    startSplashCountdown();
+
+    const DB_KEY = 'industrial_oil_pos_custom_v2';
+
+    function getToday() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    const todayStr = getToday();
+
+    let db = {
+      categories: ['အင်ဂျင်ဝိုင်', 'စက်မှုပစ္စည်း', 'အထွေထွေ'],
+      products: [],
+      sales: [],
+      expenses: [],
+      priceHistory: []
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(DB_KEY));
+      if (saved && Array.isArray(saved.products)) {
+        db = { ...db, ...saved };
+      }
+    } catch (e) {}
+
+    let cart = [];
+    let paidManuallyEdited = false;
+    let editingProductId = null;
+    let payingSaleId = null;
+    let currentPreviewDataUrl = '';
+
+    document.getElementById('saleDate').value = todayStr;
+    document.getElementById('expDate').value = todayStr;
+
+    function saveDb() {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.style.display = 'block';
+      clearTimeout(window._posToast);
+      window._posToast = setTimeout(() => t.style.display = 'none', 2200);
+    }
+
+    function fmt(num) {
+      return Number(num || 0).toLocaleString('en-US') + ' ကျပ်';
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      renderAll();
+    }
+
+    function syncCategoryDropdowns() {
+      const posCat = document.getElementById('posCategoryFilter');
+      const prodCat = document.getElementById('prodCategory');
+      const curPos = posCat.value;
+
+      posCat.innerHTML = '<option value="">Category အားလုံး</option>' +
+        db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+      posCat.value = curPos;
+
+      prodCat.innerHTML = db.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function syncCustomerSuggestions() {
+      const names = Array.from(new Set(db.sales.map(s => s.customer).filter(Boolean)));
+      document.getElementById('customerSuggestions').innerHTML =
+        names.map(n => `<option value="${n}">`).join('');
+    }
+
+    function renderPosProducts() {
+      const q = document.getElementById('posSearch').value.toLowerCase().trim();
+      const cat = document.getElementById('posCategoryFilter').value;
+      const body = document.getElementById('posProductBody');
+      body.innerHTML = '';
+
+      const filtered = db.products.filter(p => {
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+        const matchC = !cat || p.category === cat;
+        return matchQ && matchC;
+      });
+
+      if (filtered.length === 0) {
+        body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#94a3b8; padding:22px;">ပစ္စည်းမရှိသေးပါ။ "+ ပစ္စည်းအသစ်ထည့်ရန်" ကိုနှိပ်၍ ကိုယ်တိုင်ထည့်ပါ။</td></tr>';
+        return;
+      }
+
+      filtered.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.className = 'product-row';
+        tr.onclick = () => addToCart(p.id);
+        tr.innerHTML = `
+          <td><strong>${p.name}</strong></td>
+          <td><span class="badge-cat">${p.category}</span></td>
+          <td class="${p.stock <= 5 ? 'stock-low' : 'stock-ok'}">${p.stock} ${p.unit}</td>
+          <td><strong>${fmt(p.price)}</strong></td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    function addToCart(productId) {
+      const prod = db.products.find(p => p.id === productId);
+      if (!prod) return;
+      if (prod.stock <= 0) {
+        alert('လက်ကျန်စတော့ မရှိတော့ပါ');
+        return;
+      }
+
+      const existing = cart.find(c => c.productId === productId);
+      if (existing) {
+        if (existing.qty + 1 > prod.stock) {
+          alert(`လက်ကျန်စတော့ (${prod.stock} ${prod.unit}) ထက် ကျော်လွန်နေပါသည်`);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({
+          productId: prod.id,
+          name: prod.name,
+          unit: prod.unit,
+          cost: prod.cost,
+          price: prod.price,
+          qty: 1
+        });
+      }
+      renderCart();
+    }
+
+    function updateCartItemQty(idx, val) {
+      const item = cart[idx];
+      if (!item) return;
+      const prod = db.products.find(p => p.id === item.productId);
+      const q = Math.max(1, parseInt(val) || 1);
+      if (prod && q > prod.stock) {
+        alert(`လက်ကျန်စတော့ (${prod.stock}) ထက် မကျော်ရပါ`);
+        item.qty = prod.stock;
+      } else {
+        item.qty = q;
+      }
+      renderCart();
+    }
+
+    function updateCartItemPrice(idx, val) {
+      if (!cart[idx]) return;
+      cart[idx].price = Math.max(0, parseFloat(val) || 0);
+      renderCart();
+    }
+
+    function removeCartItem(idx) {
+      cart.splice(idx, 1);
+      if (cart.length === 0) paidManuallyEdited = false;
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      paidManuallyEdited = false;
+      document.getElementById('discountInput').value = 0;
+      document.getElementById('paidInput').value = 0;
+      renderCart();
+    }
+
+    function renderCart() {
+      const body = document.getElementById('cartBody');
+      body.innerHTML = '';
+
+      if (cart.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:18px;">ပစ္စည်းမရွေးရသေးပါ</td></tr>';
+        updateCartSummary();
+        return;
+      }
+
+      cart.forEach((item, idx) => {
+        const sub = item.qty * item.price;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${item.name}</td>
+          <td>${item.unit}</td>
+          <td><input type="number" class="cart-qty-input" min="1" value="${item.qty}" onchange="updateCartItemQty(${idx}, this.value)" /></td>
+          <td><input type="number" style="width:85px; padding:4px 6px;" min="0" value="${item.price}" onchange="updateCartItemPrice(${idx}, this.value)" /></td>
+          <td><strong>${fmt(sub)}</strong></td>
+          <td><button class="btn-remove-item" onclick="removeCartItem(${idx})">×</button></td>
+        `;
+        body.appendChild(tr);
+      });
+
+      updateCartSummary();
+    }
+
+    function updateCartSummary(isPaidInput = false) {
+      if (isPaidInput) paidManuallyEdited = true;
+      const subtotal = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
+      const discount = Math.max(0, parseFloat(document.getElementById('discountInput').value) || 0);
+      const grandTotal = Math.max(0, subtotal - discount);
+
+      const paidEl = document.getElementById('paidInput');
+      if (!paidManuallyEdited) {
+        paidEl.value = grandTotal;
+      }
+      const paid = Math.max(0, parseFloat(paidEl.value) || 0);
+      const balance = Math.max(0, grandTotal - paid);
+
+      document.getElementById('cartGrandTotal').innerText = fmt(grandTotal);
+      document.getElementById('cartBalanceDue').innerText = fmt(balance);
+    }
+
+    function confirmSale() {
+      if (cart.length === 0) {
+        alert('အရောင်းစာရင်းသွင်းရန် ပစ္စည်းအရင်ရွေးပါ');
+        return;
+      }
+
+      const customer = document.getElementById('customerName').value.trim() || 'လက်ငင်းဝယ်သူ';
+      const date = document.getElementById('saleDate').value || todayStr;
+      const subtotal = cart.reduce((sum, i) => sum + i.qty * i.price, 0);
+      const totalCost = cart.reduce((sum, i) => sum + i.qty * i.cost, 0);
+      const discount = Math.max(0, parseFloat(document.getElementById('discountInput').value) || 0);
+      const grandTotal = Math.max(0, subtotal - discount);
+      const paid = Math.max(0, parseFloat(document.getElementById('paidInput').value) || 0);
+
+      cart.forEach(item => {
+        const prod = db.products.find(p => p.id === item.productId);
+        if (prod) {
+          prod.stock = Math.max(0, prod.stock - item.qty);
+        }
+      });
+
+      const newSale = {
+        id: Date.now(),
+        date,
+        customer,
+        items: JSON.parse(JSON.stringify(cart)),
+        subtotal,
+        discount,
+        grandTotal,
+        totalCost,
+        paidAmount: Math.min(grandTotal, paid)
+      };
+
+      db.sales.unshift(newSale);
+      saveDb();
+      clearCart();
+      document.getElementById('customerName').value = '';
+      renderAll();
+      showToast('✓ အရောင်းဘောက်ချာ သိမ်းဆည်းပြီးပါပြီ');
+    }
+
+    function openCategoryModal() {
+      document.getElementById('newCatInput').value = '';
+      document.getElementById('categoryModal').style.display = 'flex';
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').style.display = 'none';
+    }
+
+    function saveCategory() {
+      const val = document.getElementById('newCatInput').value.trim();
+      if (!val) return;
+      if (!db.categories.includes(val)) {
+        db.categories.push(val);
+        saveDb();
+        syncCategoryDropdowns();
+      }
+      closeCategoryModal();
+      showToast('✓ Category အသစ်ထည့်ပြီးပါပြီ');
+    }
+
+    function openProductModal(id = null) {
+      editingProductId = id;
+      syncCategoryDropdowns();
+      if (id) {
+        const p = db.products.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById('productModalTitle').innerText = '✏️ ပစ္စည်းအချက်အလက် ပြင်ဆင်ရန်';
+        document.getElementById('prodName').value = p.name;
+        document.getElementById('prodCategory').value = p.category;
+        document.getElementById('prodUnit').value = p.unit;
+        document.getElementById('prodCost').value = p.cost;
+        document.getElementById('prodPrice').value = p.price;
+        document.getElementById('prodStock').value = p.stock;
+      } else {
+        document.getElementById('productModalTitle').innerText = '+ ပစ္စည်းအသစ်ထည့်ရန်';
+        document.getElementById('prodName').value = '';
+        document.getElementById('prodUnit').value = 'ဗူး';
+        document.getElementById('prodCost').value = 0;
+        document.getElementById('prodPrice').value = 0;
+        document.getElementById('prodStock').value = 0;
+      }
+      document.getElementById('productModal').style.display = 'flex';
+    }
+
+    function closeProductModal() {
+      document.getElementById('productModal').style.display = 'none';
+      editingProductId = null;
+    }
+
+    function saveProduct() {
+      const name = document.getElementById('prodName').value.trim();
+      const category = document.getElementById('prodCategory').value || 'အထွေထွေ';
+      const unit = document.getElementById('prodUnit').value.trim() || 'ခု';
+      const cost = Math.max(0, parseFloat(document.getElementById('prodCost').value) || 0);
+      const price = Math.max(0, parseFloat(document.getElementById('prodPrice').value) || 0);
+      const stock = Math.max(0, parseInt(document.getElementById('prodStock').value) || 0);
+
+      if (!name || price <= 0) {
+        alert('ပစ္စည်းအမည်နှင့် ရောင်းဈေး မှန်ကန်စွာ ထည့်သွင်းပါ');
+        return;
+      }
+
+      if (editingProductId) {
+        const prod = db.products.find(p => p.id === editingProductId);
+        if (prod) {
+          if (prod.price !== price) {
+            db.priceHistory.unshift({
+              date: todayStr,
+              name,
+              oldPrice: prod.price,
+              newPrice: price
+            });
+          }
+          prod.name = name;
+          prod.category = category;
+          prod.unit = unit;
+          prod.cost = cost;
+          prod.price = price;
+          prod.stock = stock;
+        }
+      } else {
+        db.products.unshift({
+          id: Date.now(),
+          name,
+          category,
+          unit,
+          cost,
+          price,
+          stock
+        });
+      }
+
+      saveDb();
+      closeProductModal();
+      renderAll();
+      showToast('✓ ပစ္စည်းစာရင်း သိမ်းပြီးပါပြီ');
+    }
+
+    function deleteProduct(id) {
+      if (confirm('ဤပစ္စည်းကို ဖျက်ရန် သေချာပါသလား?')) {
+        db.products = db.products.filter(p => p.id !== id);
+        saveDb();
+        renderAll();
+      }
+    }
+
+    function renderManageProducts() {
+      const body = document.getElementById('manageProductBody');
+      const adjSel = document.getElementById('adjProductSelect');
+      body.innerHTML = '';
+      adjSel.innerHTML = '';
+
+      if (db.products.length === 0) {
+        body.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:18px;">ပစ္စည်းစာရင်း မရှိသေးပါ</td></tr>';
+        adjSel.innerHTML = '<option value="">ပစ္စည်းမရှိသေးပါ</option>';
+      } else {
+        db.products.forEach(p => {
+          adjSel.innerHTML += `<option value="${p.id}">${p.name} (လက်ကျန်: ${p.stock} ${p.unit})</option>`;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${p.name}</strong></td>
+            <td>${p.category}</td>
+            <td>${p.unit}</td>
+            <td>${fmt(p.cost)}</td>
+            <td><strong>${fmt(p.price)}</strong></td>
+            <td class="${p.stock <= 5 ? 'stock-low' : 'stock-ok'}">${p.stock}</td>
+            <td>
+              <button class="btn-sm" style="background:#fef3c7; color:#92400e;" onclick="openProductModal(${p.id})">ပြင်မည်</button>
+              <button class="btn-sm" style="background:#fee2e2; color:#dc2626;" onclick="deleteProduct(${p.id})">ဖျက်</button>
+            </td>
+          `;
+          body.appendChild(tr);
+        });
+      }
+
+      const histBody = document.getElementById('priceHistoryBody');
+      histBody.innerHTML = db.priceHistory.length === 0
+        ? '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">ဈေးအပြောင်းအလဲ မှတ်တမ်းမရှိသေးပါ</td></tr>'
+        : db.priceHistory.map(h => `
+            <tr>
+              <td>${h.date}</td>
+              <td>${h.name}</td>
+              <td>${fmt(h.oldPrice)}</td>
+              <td class="text-blue"><strong>${fmt(h.newPrice)}</strong></td>
+            </tr>
+          `).join('');
+    }
+
+    function submitStockAdjustment() {
+      const id = parseInt(document.getElementById('adjProductSelect').value);
+      const type = document.getElementById('adjType').value;
+      const qty = parseInt(document.getElementById('adjQty').value) || 0;
+      const prod = db.products.find(p => p.id === id);
+
+      if (!prod || qty <= 0) {
+        alert('ပစ္စည်းနှင့် အရေအတွက် မှန်ကန်စွာ ထည့်ပါ');
+        return;
+      }
+
+      if (type === 'in') {
+        prod.stock += qty;
+      } else {
+        prod.stock = Math.max(0, prod.stock - qty);
+      }
+
+      document.getElementById('adjQty').value = '';
+      document.getElementById('adjNote').value = '';
+      saveDb();
+      renderAll();
+      showToast('✓ စတော့ချိန်ညှိပြီးပါပြီ');
+    }
+
+    function submitExpense() {
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = parseFloat(document.getElementById('expAmount').value) || 0;
+      const date = document.getElementById('expDate').value || todayStr;
+
+      if (!title || amount <= 0) {
+        alert('အသုံးစရိတ်ခေါင်းစဉ်နှင့် ပမာဏ ထည့်သွင်းပါ');
+        return;
+      }
+
+      db.expenses.unshift({ id: Date.now(), date, title, amount });
+      document.getElementById('expTitle').value = '';
+      document.getElementById('expAmount').value = '';
+      saveDb();
+      renderAll();
+      showToast('✓ အသုံးစရိတ် သိမ်းပြီးပါပြီ');
+    }
+
+    function deleteExpense(id) {
+      db.expenses = db.expenses.filter(e => e.id !== id);
+      saveDb();
+      renderAll();
+    }
+
+    function renderExpenses() {
+      const body = document.getElementById('expenseBody');
+      body.innerHTML = db.expenses.length === 0
+        ? '<tr><td colspan="4" style="text-align:center; color:#94a3b8;">အသုံးစရိတ် မရှိသေးပါ</td></tr>'
+        : db.expenses.map(e => `
+            <tr>
+              <td>${e.date}</td>
+              <td>${e.title}</td>
+              <td class="text-red"><strong>${fmt(e.amount)}</strong></td>
+              <td><button class="btn-remove-item" onclick="deleteExpense(${e.id})">×</button></td>
+            </tr>
+          `).join('');
+    }
+
+    function renderDebts() {
+      const body = document.getElementById('debtBody');
+      const debts = db.sales.filter(s => s.grandTotal - s.paidAmount > 0);
+      body.innerHTML = debts.length === 0
+        ? '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:18px;">အကြွေးကျန်စာရင်း မရှိပါ</td></tr>'
+        : debts.map(s => {
+            const rem = s.grandTotal - s.paidAmount;
+            const itemSummary = s.items.map(i => `${i.name} (${i.qty}${i.unit})`).join('၊ ');
+            return `
+              <tr>
+                <td>${s.date}</td>
+                <td><strong>${s.customer}</strong></td>
+                <td>${itemSummary}</td>
+                <td>${fmt(s.grandTotal)}</td>
+                <td class="text-green">${fmt(s.paidAmount)}</td>
+                <td class="text-red"><strong>${fmt(rem)}</strong></td>
+                <td><button class="btn-sm btn-restore" onclick="openDebtModal(${s.id})">+ ငွေဆပ်မည်</button></td>
+              </tr>
+            `;
+          }).join('');
+    }
+
+    function openDebtModal(saleId) {
+      const sale = db.sales.find(s => s.id === saleId);
+      if (!sale) return;
+      payingSaleId = saleId;
+      const rem = sale.grandTotal - sale.paidAmount;
+      document.getElementById('debtModalInfo').innerText = `${sale.customer} - ကျန်ငွေ: ${fmt(rem)}`;
+      document.getElementById('debtPayAmount').value = rem;
+      document.getElementById('payDebtModal').style.display = 'flex';
+    }
+
+    function closeDebtModal() {
+      document.getElementById('payDebtModal').style.display = 'none';
+      payingSaleId = null;
+    }
+
+    function confirmDebtPayment() {
+      const amt = parseFloat(document.getElementById('debtPayAmount').value) || 0;
+      const sale = db.sales.find(s => s.id === payingSaleId);
+      if (!sale || amt <= 0) return;
+      sale.paidAmount = Math.min(sale.grandTotal, sale.paidAmount + amt);
+      saveDb();
+      closeDebtModal();
+      renderAll();
+      showToast('✓ အကြွေးပြန်ဆပ်ငွေ မှတ်တမ်းတင်ပြီးပါပြီ');
+    }
+
+    function getComputedReportRows() {
+      const period = document.getElementById('reportPeriodSelect').value;
+      const sliceLen = period === 'day' ? 10 : (period === 'month' ? 7 : 4);
+      const map = new Map();
+
+      db.sales.forEach(s => {
+        const k = s.date.slice(0, sliceLen);
+        if (!map.has(k)) map.set(k, { period: k, count: 0, sales: 0, cost: 0, exp: 0 });
+        const row = map.get(k);
+        row.count += 1;
+        row.sales += s.grandTotal;
+        row.cost += s.totalCost;
+      });
+
+      db.expenses.forEach(e => {
+        const k = e.date.slice(0, sliceLen);
+        if (!map.has(k)) map.set(k, { period: k, count: 0, sales: 0, cost: 0, exp: 0 });
+        map.get(k).exp += e.amount;
+      });
+
+      return Array.from(map.values()).sort((a, b) => b.period.localeCompare(a.period));
+    }
+
+    function renderReports() {
+      let totalSales = 0, totalCost = 0, totalExp = 0;
+      db.sales.forEach(s => {
+        totalSales += s.grandTotal;
+        totalCost += s.totalCost;
+      });
+      db.expenses.forEach(e => {
+        totalExp += e.amount;
+      });
+
+      const net = totalSales - totalCost - totalExp;
+      document.getElementById('repTotalSales').innerText = fmt(totalSales);
+      document.getElementById('repTotalCost').innerText = fmt(totalCost);
+      document.getElementById('repTotalExp').innerText = fmt(totalExp);
+      const netEl = document.getElementById('repNetProfit');
+      netEl.innerText = fmt(net);
+      netEl.className = net >= 0 ? 'text-green' : 'text-red';
+
+      const rows = getComputedReportRows();
+      const body = document.getElementById('reportTableBody');
+      body.innerHTML = rows.length === 0
+        ? '<tr><td colspan="6" style="text-align:center; color:#94a3b8; padding:18px;">စာရင်းမှတ်တမ်း မရှိသေးပါ</td></tr>'
+        : rows.map(r => {
+            const pft = r.sales - r.cost - r.exp;
+            return `
+              <tr>
+                <td><strong>${r.period}</strong></td>
+                <td>${r.count}</td>
+                <td class="text-blue">${fmt(r.sales)}</td>
+                <td>${fmt(r.cost)}</td>
+                <td class="text-red">${fmt(r.exp)}</td>
+                <td class="${pft >= 0 ? 'text-green' : 'text-red'}"><strong>${fmt(pft)}</strong></td>
+              </tr>
+            `;
+          }).join('');
+
+      const salesBody = document.getElementById('salesHistoryBody');
+      salesBody.innerHTML = db.sales.length === 0
+        ? '<tr><td colspan="7" style="text-align:center; color:#94a3b8; padding:18px;">အရောင်းဘောက်ချာ မရှိသေးပါ</td></tr>'
+        : db.sales.map(s => {
+            const rem = Math.max(0, s.grandTotal - s.paidAmount);
+            const itemsText = s.items.map(i => `${i.name} x${i.qty}`).join('၊ ');
+            return `
+              <tr>
+                <td>${s.date}</td>
+                <td><strong>${s.customer}</strong></td>
+                <td>${itemsText}</td>
+                <td class="text-blue"><strong>${fmt(s.grandTotal)}</strong></td>
+                <td class="text-green">${fmt(s.paidAmount)}</td>
+                <td class="${rem > 0 ? 'text-red' : ''}">${fmt(rem)}</td>
+                <td>
+                  <button class="btn-sm" style="background:#fef3c7; color:#92400e; border:1px solid #fcd34d;" onclick="generateSaleVoucherImage(${s.id})">🧾 ဘောက်ချာ / ပုံသိမ်း</button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+    }
+
+    function generateSummaryReportImage() {
+      const rows = getComputedReportRows();
+      if (rows.length === 0) {
+        alert('ပုံထုတ်ရန် စာရင်းမှတ်တမ်း မရှိသေးပါ');
+        return;
+      }
+
+      const periodLabel = document.getElementById('reportPeriodSelect').selectedOptions[0].text;
+      const width = 760;
+      const lineHeight = 36;
+      const headerHeight = 135;
+      const footerHeight = 120;
+      const height = headerHeight + rows.length * lineHeight + footerHeight + 30;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.roundRect(18, 18, width - 36, height - 36, 14);
+      ctx.fill();
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.beginPath();
+      ctx.roundRect(18, 18, width - 36, 78, [14, 14, 0, 0]);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 21px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillText('⚙️ အောင်မြင်သူ စက်မှုလက်မှု POS System ⚙️', 38, 52);
+
+      ctx.font = '15px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#dbeafe';
+      ctx.fillText(`စာရင်းအချုပ်: ${periodLabel}   |   ထုတ်ယူသည့်နေ့စွဲ: ${todayStr}`, 38, 80);
+
+      let y = headerHeight;
+      ctx.font = 'bold 14px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText('ကာလ', 38, y);
+      ctx.fillText('ဘောက်ချာ', 175, y);
+      ctx.fillText('ရောင်းရငွေ', 280, y);
+      ctx.fillText('ကုန်အရင်း', 415, y);
+      ctx.fillText('အသုံးစရိတ်', 540, y);
+      ctx.textAlign = 'right';
+      ctx.fillText('အသားတင်အမြတ်', width - 38, y);
+      ctx.textAlign = 'left';
+
+      y += 10;
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(38, y);
+      ctx.lineTo(width - 38, y);
+      ctx.stroke();
+
+      y += 28;
+      let sumSales = 0, sumCost = 0, sumExp = 0;
+      ctx.font = '14px Padauk, Pyidaungsu, sans-serif';
+      rows.forEach(r => {
+        const pft = r.sales - r.cost - r.exp;
+        sumSales += r.sales;
+        sumCost += r.cost;
+        sumExp += r.exp;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(r.period, 38, y);
+        ctx.fillText(String(r.count), 195, y);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.fillText(Number(r.sales).toLocaleString('en-US'), 280, y);
+        ctx.fillStyle = '#334155';
+        ctx.fillText(Number(r.cost).toLocaleString('en-US'), 415, y);
+        ctx.fillStyle = '#dc2626';
+        ctx.fillText(Number(r.exp).toLocaleString('en-US'), 540, y);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = pft >= 0 ? '#16a34a' : '#dc2626';
+        ctx.fillText(`${Number(pft).toLocaleString('en-US')} ကျပ်`, width - 38, y);
+        ctx.textAlign = 'left';
+        y += lineHeight;
+      });
+
+      y += 8;
+      ctx.beginPath();
+      ctx.moveTo(38, y);
+      ctx.lineTo(width - 38, y);
+      ctx.stroke();
+
+      const totalProfit = sumSales - sumCost - sumExp;
+      y += 34;
+      ctx.font = 'bold 17px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillText(`စုစုပေါင်းရောင်းရငွေ: ${fmt(sumSales)}`, 38, y);
+
+      y += 32;
+      ctx.fillStyle = totalProfit >= 0 ? '#16a34a' : '#dc2626';
+      ctx.fillText(`စုစုပေါင်း အသားတင်အမြတ်: ${fmt(totalProfit)}`, 38, y);
+
+      openPreviewModal(
+        canvas.toDataURL('image/png'),
+        `POS-Summary-Report-${todayStr}.png`,
+        '📊 ရက်/လ/နှစ်ချုပ် စာရင်းပုံ'
+      );
+    }
+
+    function generateSaleVoucherImage(saleId) {
+      const s = db.sales.find(x => x.id === saleId);
+      if (!s) return;
+
+      const width = 560;
+      const lineHeight = 32;
+      const headerHeight = 165;
+      const footerHeight = 175;
+      const height = headerHeight + Math.max(1, s.items.length) * lineHeight + footerHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(12, 12, width - 24, height - 24);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(12, 12, width - 24, 68);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 19px Padauk, Pyidaungsu, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('⚙️ အောင်မြင်သူ စက်မှုလက်မှု POS System ⚙️', width / 2, 44);
+      ctx.font = '13px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText('အရောင်းပြေစာ (SALES VOUCHER)', width / 2, 68);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = '#1e293b';
+      ctx.font = 'bold 15px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillText(`ဖောက်သည်: ${s.customer}`, 30, 108);
+      ctx.textAlign = 'right';
+      ctx.fillText(`ရက်စွဲ: ${s.date}`, width - 30, 108);
+      ctx.textAlign = 'left';
+
+      ctx.font = '13px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(`ဘောက်ချာအမှတ်: #${String(s.id).slice(-6)}`, 30, 130);
+
+      let y = 156;
+      ctx.font = 'bold 14px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#334155';
+      ctx.fillText('ပစ္စည်းအမည်', 30, y);
+      ctx.fillText('အရေအတွက်', 270, y);
+      ctx.textAlign = 'right';
+      ctx.fillText('သင့်ငွေ', width - 30, y);
+      ctx.textAlign = 'left';
+
+      y += 8;
+      ctx.beginPath();
+      ctx.moveTo(30, y);
+      ctx.lineTo(width - 30, y);
+      ctx.stroke();
+
+      y += 26;
+      ctx.font = '14px Padauk, Pyidaungsu, sans-serif';
+      s.items.forEach(item => {
+        const sub = item.qty * item.price;
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(item.name.slice(0, 26), 30, y);
+        ctx.fillText(`${item.qty} ${item.unit}`, 275, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(fmt(sub), width - 30, y);
+        ctx.textAlign = 'left';
+        y += lineHeight;
+      });
+
+      y += 6;
+      ctx.beginPath();
+      ctx.moveTo(30, y);
+      ctx.lineTo(width - 30, y);
+      ctx.stroke();
+
+      const rem = Math.max(0, s.grandTotal - s.paidAmount);
+
+      y += 28;
+      ctx.font = '14px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('လျှော့ဈေး (Discount):', 30, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(s.discount), width - 30, y);
+      ctx.textAlign = 'left';
+
+      y += 28;
+      ctx.font = 'bold 16px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('စုစုပေါင်းကျသင့်ငွေ:', 30, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(s.grandTotal), width - 30, y);
+      ctx.textAlign = 'left';
+
+      y += 28;
+      ctx.fillStyle = '#16a34a';
+      ctx.fillText('ပေးချေပြီးငွေ:', 30, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(s.paidAmount), width - 30, y);
+      ctx.textAlign = 'left';
+
+      y += 28;
+      ctx.fillStyle = rem > 0 ? '#dc2626' : '#334155';
+      ctx.fillText('ကျန်ငွေ (အကြွေး):', 30, y);
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(rem), width - 30, y);
+      ctx.textAlign = 'left';
+
+      y += 32;
+      ctx.font = '13px Padauk, Pyidaungsu, sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      ctx.fillText('ဝယ်ယူအားပေးမှုအတွက် အထူးကျေးဇူးတင်ပါသည်။', width / 2, y);
+      ctx.textAlign = 'left';
+
+      openPreviewModal(
+        canvas.toDataURL('image/png'),
+        `Voucher-${s.customer}-${s.date}.png`,
+        `🧾 အရောင်းဘောက်ချာ (${s.customer})`
+      );
+    }
+
+    function openPreviewModal(dataUrl, fileName, title) {
+      currentPreviewDataUrl = dataUrl;
+      document.getElementById('previewModalTitle').innerText = title;
+      document.getElementById('previewImageEl').src = dataUrl;
+      const dl = document.getElementById('downloadPreviewBtn');
+      dl.href = dataUrl;
+      dl.download = fileName;
+      document.getElementById('previewModal').style.display = 'flex';
+    }
+
+    function closePreviewModal() {
+      document.getElementById('previewModal').style.display = 'none';
+    }
+
+    function triggerNativePrint() {
+      if (!currentPreviewDataUrl) return;
+      const printArea = document.getElementById('printArea');
+      const printImg = document.getElementById('printImgTarget');
+      printImg.src = currentPreviewDataUrl;
+      printArea.style.display = 'block';
+      setTimeout(() => {
+        window.print();
+        printArea.style.display = 'none';
+      }, 200);
+    }
+
+    function exportReportExcel() {
+      let csv = '\uFEFFရက်စွဲ,ဖောက်သည်,စုစုပေါင်းရောင်းငွေ,ကုန်အရင်း,ပေးပြီးငွေ,ကျန်ငွေ\n';
+      db.sales.forEach(s => {
+        csv += `${s.date},"${s.customer}",${s.grandTotal},${s.totalCost},${s.paidAmount},${s.grandTotal - s.paidAmount}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `POS-Report-${todayStr}.csv`;
+      link.click();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `POS-Backup-${todayStr}.json`;
+      link.click();
+      showToast('✓ Backup ဖိုင် သိမ်းဆည်းပြီးပါပြီ');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (imported && Array.isArray(imported.products)) {
+            db = imported;
+            saveDb();
+            renderAll();
+            showToast('✓ Restore ပြန်တင်ပြီးပါပြီ');
+          } else {
+            alert('Backup ဖိုင်ပုံစံ မမှန်ကန်ပါ');
+          }
+        } catch (err) {
+          alert('ဖိုင်ဖတ်ရာတွင် အမှားရှိနေပါသည်');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAll() {
+      syncCategoryDropdowns();
+      syncCustomerSuggestions();
+      renderPosProducts();
+      renderCart();
+      renderManageProducts();
+      renderExpenses();
+      renderDebts();
+      renderReports();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
